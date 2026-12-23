@@ -1,0 +1,3196 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My ToDo Garden | 勉強とタスク管理</title>
+
+<style>
+/* =========================
+   1. 基本デザイン
+========================= */
+:root {
+  --green: #477a50;
+  --green-dark: #365e3d;
+  --green-light: #e5f0e5;
+  --green-pale: #f1f7f1;
+  --text: #333;
+  --sub-text: #687368;
+  --border: #d5e3d5;
+  --red: #b84b4b;
+  --orange: #b77a32;
+  --shadow: 0 8px 25px rgba(50, 80, 50, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 15px;
+  background: var(--green-light);
+  color: var(--text);
+  font-family: "Yu Gothic", "Meiryo", sans-serif;
+  line-height: 1.6;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  padding: 9px 14px;
+  border: 1px solid #cbd8cb;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+  background: #edf4ed;
+  transform: translateY(-1px);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #80aa86;
+  outline-offset: 3px;
+}
+
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #cbd8cb;
+  border-radius: 8px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+h1 {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 30px;
+}
+
+h2 {
+  margin-top: 0;
+  color: var(--green-dark);
+  font-size: 20px;
+}
+
+h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.app {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.subtitle, .muted {
+  color: var(--sub-text);
+  font-size: 13px;
+}
+
+.section {
+  margin-top: 28px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.primary-btn {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+
+.primary-btn:hover {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.danger-btn {
+  color: var(--red);
+  border-color: #e5caca;
+}
+
+.small-btn {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--sub-text);
+}
+
+.form-actions, .button-row, .backup-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   2. 統計カード
+========================= */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 16px 10px;
+  background: var(--green-pale);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 25px;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--sub-text);
+}
+
+/* =========================
+   3. 達成度
+========================= */
+.progress-area {
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--green-pale);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 15px;
+  overflow: hidden;
+  background: #dce8dc;
+  border-radius: 20px;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--green);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.progress-message {
+  margin-top: 10px;
+  color: var(--green-dark);
+  font-size: 14px;
+}
+
+/* =========================
+   4. カレンダー
+========================= */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.calendar-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.weekday {
+  padding: 7px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--sub-text);
+}
+
+.calendar-day {
+  min-height: 55px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #fff;
+  border: 1px solid #e0e8e0;
+  border-radius: 8px;
+}
+
+.calendar-day.empty {
+  background: #f7faf7;
+  border-color: transparent;
+  cursor: default;
+}
+
+.calendar-day.empty:hover {
+  transform: none;
+}
+
+.calendar-day.today {
+  border: 2px solid var(--green);
+  font-weight: bold;
+}
+
+.calendar-day.selected {
+  background: var(--green);
+  color: #fff;
+}
+
+.calendar-day.selected:hover {
+  background: var(--green-dark);
+}
+
+.calendar-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.calendar-day.selected .calendar-dot {
+  background: #fff;
+}
+
+/* =========================
+   5. ToDo一覧
+========================= */
+.filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.filter-buttons button.active {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+
+.todo-list {
+  list-style: none;
+  margin: 15px 0 0;
+  padding: 0;
+}
+
+.todo-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px 8px;
+  border-bottom: 1px solid #e1e8e1;
+  animation: appear 0.25s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.todo-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  accent-color: var(--green);
+}
+
+.todo-title {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.todo-item.completed .todo-title {
+  text-decoration: line-through;
+  color: #879087;
+}
+
+.todo-item.completed {
+  background: #f8faf8;
+}
+
+.todo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--sub-text);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #edf4ed;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.priority-high {
+  background: #f8e5e2;
+  color: #a53d35;
+}
+
+.priority-medium {
+  background: #fff1d9;
+  color: #8d641c;
+}
+
+.priority-low {
+  background: #e8f1e8;
+  color: #477a50;
+}
+
+.overdue {
+  color: var(--red);
+  font-weight: bold;
+}
+
+.due-soon {
+  color: var(--orange);
+  font-weight: bold;
+}
+
+.todo-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.empty-message {
+  padding: 30px 10px;
+  text-align: center;
+  color: var(--sub-text);
+  background: var(--green-pale);
+  border-radius: 10px;
+}
+
+/* =========================
+   6. サブタスク
+========================= */
+.subtask-area {
+  margin-top: 12px;
+  padding: 10px;
+  background: #f7faf7;
+  border-radius: 8px;
+}
+
+.subtask-list {
+  padding-left: 18px;
+  margin: 8px 0;
+}
+
+.subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.subtask-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+
+.subtask-row.done span {
+  text-decoration: line-through;
+  color: #879087;
+}
+
+.subtask-add-row {
+  display: flex;
+  gap: 6px;
+}
+
+.subtask-add-row input {
+  flex: 1;
+}
+
+/* =========================
+   7. タイマー
+========================= */
+.timer-card {
+  padding: 18px;
+  background: var(--green-pale);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.timer-display {
+  font-size: 38px;
+  font-weight: bold;
+  color: var(--green-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.timer-select {
+  max-width: 220px;
+  margin: 10px auto;
+}
+
+/* =========================
+   8. おすすめタスク
+========================= */
+.recommend-card {
+  padding: 18px;
+  background: var(--green-pale);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.recommend-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--green-dark);
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   9. 振り返り
+========================= */
+.review-box {
+  padding: 15px;
+  background: var(--green-pale);
+  border-radius: 10px;
+}
+
+.review-box textarea {
+  margin-bottom: 10px;
+}
+
+/* =========================
+   10. 履歴とレベル
+========================= */
+.history-list {
+  max-height: 250px;
+  overflow-y: auto;
+  padding-left: 20px;
+}
+
+.level-card {
+  padding: 18px;
+  background: var(--green-pale);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.level-number {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+/* =========================
+   11. 古文単語テスト
+========================= */
+.quiz-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.quiz-card {
+  padding: 20px;
+  background: var(--green-pale);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.quiz-question {
+  margin: 25px 0;
+  padding: 25px 15px;
+  background: #f7faf7;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.quiz-word {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--green-dark);
+  overflow-wrap: anywhere;
+}
+
+.quiz-progress {
+  font-size: 14px;
+  color: var(--sub-text);
+}
+
+.quiz-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.quiz-choice {
+  min-height: 55px;
+  text-align: left;
+  white-space: normal;
+}
+
+.quiz-choice.correct {
+  background: #e1f2e1;
+  border-color: #477a50;
+  color: #245a2b;
+}
+
+.quiz-choice.wrong {
+  background: #f8e5e2;
+  border-color: #b84b4b;
+  color: #8e2c2c;
+}
+
+.quiz-feedback {
+  min-height: 35px;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.quiz-result {
+  padding: 20px;
+  text-align: center;
+  background: var(--green-pale);
+  border-radius: 12px;
+}
+
+.quiz-score {
+  font-size: 38px;
+  font-weight: bold;
+  color: var(--green-dark);
+}
+
+.word-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.word-table th,
+.word-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.word-table th {
+  background: var(--green-pale);
+}
+
+.word-table button {
+  padding: 4px 8px;
+}
+
+.quiz-history {
+  padding: 15px;
+  background: var(--green-pale);
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+.quiz-history p {
+  margin: 5px 0;
+}
+
+/* =========================
+   12. スマホ対応
+========================= */
+@media (max-width: 650px) {
+  body {
+    padding: 12px 8px;
+  }
+
+  .app {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .form-grid,
+  .form-bottom,
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quiz-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 15px;
+  }
+
+  .calendar-day {
+    min-height: 42px;
+    padding: 3px;
+    font-size: 12px;
+  }
+
+  .todo-item {
+    gap: 8px;
+  }
+
+  .todo-actions {
+    flex-direction: column;
+  }
+
+  .timer-display {
+    font-size: 30px;
+  }
+
+  .quiz-word {
+    font-size: 25px;
+  }
+
+  .word-table th,
+  .word-table td {
+    padding: 6px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header>
+  <h1>🌱 My ToDo Garden</h1>
+  <p class="subtitle">毎日のタスクと勉強を少しずつ育てていこう！</p>
+  <p id="currentDate" class="muted"></p>
+</header>
+
+<!-- 今日の目標 -->
+<section class="section">
+  <h2>🎯 今日の目標</h2>
+  <div class="button-row">
+    <label for="dailyGoal">今日の完了目標</label>
+    <input id="dailyGoal" type="number" min="1" max="100" value="3" style="max-width:100px">
+    <span>件</span>
+    <button id="saveGoalBtn" class="primary-btn">目標を設定</button>
+  </div>
+  <p id="dailyGoalText" class="muted"></p>
+  <div class="progress-track">
+    <div id="dailyGoalBar" class="progress-bar"></div>
+  </div>
+</section>
+
+<!-- 統計 -->
+<section class="section">
+  <h2>📊 ToDoの統計</h2>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span id="totalCount" class="stat-number">0</span>
+      <span class="stat-label">全タスク</span>
+    </div>
+    <div class="stat-card">
+      <span id="completedCount" class="stat-number">0</span>
+      <span class="stat-label">完了</span>
+    </div>
+    <div class="stat-card">
+      <span id="remainingCount" class="stat-number">0</span>
+      <span class="stat-label">未完了</span>
+    </div>
+    <div class="stat-card">
+      <span id="overdueCount" class="stat-number">0</span>
+      <span class="stat-label">期限切れ</span>
+    </div>
+  </div>
+
+  <div class="progress-area">
+    <div class="progress-header">
+      <strong>全体の達成度</strong>
+      <strong id="progressPercent">0%</strong>
+    </div>
+    <div class="progress-track" id="progressTrack"
+         role="progressbar" aria-label="全ToDoの達成度"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <p id="progressMessage" class="progress-message"></p>
+  </div>
+
+  <div class="level-card" style="margin-top:15px">
+    <div>🏆 あなたのタスクレベル</div>
+    <div id="levelNumber" class="level-number">Lv.1</div>
+    <p id="levelText" class="muted"></p>
+    <div class="progress-track">
+      <div id="levelBar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="progress-area">
+    <strong>🔥 連続達成記録</strong>
+    <div id="streakNumber" class="stat-number">0日</div>
+    <p id="streakText" class="muted"></p>
+  </div>
+</section>
+
+<!-- ToDo入力 -->
+<section class="section">
+  <h2>✏️ ToDoを追加・編集</h2>
+
+  <form id="todoForm">
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="todoInput">タスク名</label>
+        <input id="todoInput" type="text" placeholder="やることを入力" maxlength="200" required>
+      </div>
+      <div>
+        <label class="field-label" for="categoryInput">カテゴリ</label>
+        <select id="categoryInput">
+          <option value="勉強">勉強</option>
+          <option value="学校">学校</option>
+          <option value="生活">生活</option>
+          <option value="趣味">趣味</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="priorityInput">優先度</label>
+        <select id="priorityInput">
+          <option value="高">高</option>
+          <option value="中" selected>中</option>
+          <option value="低">低</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-bottom">
+      <div>
+        <label class="field-label" for="dueDateInput">期限</label>
+        <input id="dueDateInput" type="date">
+      </div>
+      <div>
+        <label class="field-label" for="noteInput">メモ</label>
+        <input id="noteInput" type="text" placeholder="補足や内容（任意）" maxlength="300">
+      </div>
+    </div>
+
+    <div class="form-bottom">
+      <div>
+        <label class="field-label" for="estimateInput">所要時間</label>
+        <select id="estimateInput">
+          <option value="5">5分</option>
+          <option value="15" selected>15分</option>
+          <option value="30">30分</option>
+          <option value="45">45分</option>
+          <option value="60">60分</option>
+          <option value="90">90分</option>
+          <option value="120">120分</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="subtaskInput">最初のサブタスク（任意）</label>
+        <input id="subtaskInput" type="text" placeholder="例：教科書を開く">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button id="addBtn" type="submit" class="primary-btn">＋ タスクを追加</button>
+      <button id="cancelEditBtn" type="button" hidden>編集をキャンセル</button>
+    </div>
+  </form>
+</section>
+
+<!-- おすすめタスク -->
+<section class="section">
+  <h2>💡 おすすめタスク</h2>
+  <div class="recommend-card">
+    <p class="muted">期限・優先度をもとに、次に取り組むタスクを提案します。</p>
+    <div id="recommendTitle" class="recommend-title">タスクを追加してみよう！</div>
+    <p id="recommendReason" class="muted"></p>
+    <div class="button-row">
+      <button id="recommendBtn" class="primary-btn">おすすめを更新</button>
+      <button id="startRecommendBtn">このタスクのタイマー開始</button>
+    </div>
+  </div>
+</section>
+
+<!-- ランダムタスク -->
+<section class="section">
+  <h2>🎲 迷ったらこれ！</h2>
+  <p class="muted">未完了のタスクからランダムに1つ選びます。</p>
+  <div class="recommend-card">
+    <div id="randomTaskTitle" class="recommend-title">まだタスクがありません</div>
+    <button id="randomTaskBtn" class="primary-btn">ランダムに選ぶ</button>
+  </div>
+</section>
+
+<!-- タイマー -->
+<section class="section">
+  <h2>⏱ 作業タイマー</h2>
+  <div class="timer-card">
+    <p class="muted">集中して作業してみよう！</p>
+
+    <label class="field-label" for="timerSelect">タイマー時間</label>
+    <select id="timerSelect" class="timer-select">
+      <option value="5">5分</option>
+      <option value="15" selected>15分</option>
+      <option value="25">25分（集中タイム）</option>
+      <option value="30">30分</option>
+      <option value="45">45分</option>
+      <option value="60">60分</option>
+    </select>
+
+    <div id="timerDisplay" class="timer-display">15:00</div>
+
+    <div class="timer-buttons">
+      <button id="timerStartBtn" class="primary-btn">開始</button>
+      <button id="timerPauseBtn">一時停止</button>
+      <button id="timerResetBtn">リセット</button>
+    </div>
+
+    <p id="timerMessage" class="muted">準備ができたら開始しよう。</p>
+  </div>
+</section>
+
+<!-- カレンダー -->
+<section class="section">
+  <h2>📅 カレンダー</h2>
+
+  <div class="calendar-header">
+    <button id="prevMonthBtn" aria-label="前の月">◀</button>
+    <span id="calendarTitle" class="calendar-title"></span>
+    <button id="nextMonthBtn" aria-label="次の月">▶</button>
+  </div>
+
+  <div id="calendarGrid" class="calendar-grid"></div>
+
+  <div class="filter-buttons">
+    <button id="todayBtn">今日のタスク</button>
+    <button id="allDatesBtn" class="active">すべて表示</button>
+  </div>
+
+  <p id="selectedDateText" class="muted"></p>
+</section>
+
+<!-- 検索とフィルター -->
+<section class="section">
+  <h2>🔎 タスクを探す</h2>
+
+  <div class="filter-grid">
+    <input id="searchInput" type="search" placeholder="タスク名やメモで検索">
+
+    <select id="categoryFilter">
+      <option value="すべて">すべてのカテゴリ</option>
+      <option value="勉強">勉強</option>
+      <option value="学校">学校</option>
+      <option value="生活">生活</option>
+      <option value="趣味">趣味</option>
+      <option value="その他">その他</option>
+    </select>
+
+    <select id="sortSelect">
+      <option value="newest">追加した順</option>
+      <option value="oldest">古い順</option>
+      <option value="due">期限が近い順</option>
+      <option value="priority">優先度が高い順</option>
+      <option value="time">所要時間が短い順</option>
+    </select>
+  </div>
+
+  <div class="filter-buttons">
+    <button id="showAllBtn" class="active">すべて</button>
+    <button id="showIncompleteBtn">未完了</button>
+    <button id="showCompletedBtn">完了済み</button>
+  </div>
+</section>
+
+<!-- ToDo一覧 -->
+<section class="section">
+  <h2>📝 ToDo一覧</h2>
+  <p id="listInfo" class="muted"></p>
+  <ul id="todoList" class="todo-list"></ul>
+
+  <div id="emptyMessage" class="empty-message">
+    まだやることがありません。上の欄に入力して追加しましょう！
+  </div>
+
+  <div class="filter-buttons">
+    <button id="clearCompletedBtn" class="danger-btn">完了済みを一括削除</button>
+  </div>
+</section>
+
+<!-- 完了履歴 -->
+<section class="section">
+  <h2>📜 完了履歴</h2>
+  <p class="muted">最近完了したタスクを記録します。</p>
+  <ul id="historyList" class="history-list"></ul>
+  <p id="historyEmpty" class="muted">まだ完了履歴がありません。</p>
+</section>
+
+<!-- 振り返り -->
+<section class="section">
+  <h2>🌙 今日の振り返り</h2>
+  <div class="review-box">
+    <label class="field-label" for="reviewInput">今日できたこと・明日頑張りたいこと</label>
+    <textarea id="reviewInput" rows="4" maxlength="1000" placeholder="今日の自分を振り返ってみよう！"></textarea>
+    <button id="saveReviewBtn" class="primary-btn">振り返りを保存</button>
+    <p id="reviewStatus" class="muted"></p>
+  </div>
+</section>
+
+<!-- =========================
+     古文単語テスト機能
+========================= -->
+<section class="section">
+  <h2>📚 古文単語テスト</h2>
+  <p class="muted">
+    古文単語の意味を覚えよう！4択問題で楽しく練習できます。
+  </p>
+
+  <div class="quiz-menu">
+    <div>
+      <label class="field-label" for="quizDirection">出題方向</label>
+      <select id="quizDirection">
+        <option value="meaning">古文 → 現代語訳</option>
+        <option value="word">現代語訳 → 古文</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="quizCount">問題数</label>
+      <select id="quizCount">
+        <option value="5">5問</option>
+        <option value="10" selected>10問</option>
+        <option value="20">20問</option>
+        <option value="all">全単語</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="quizMode">出題範囲</label>
+      <select id="quizMode">
+        <option value="all">すべての単語</option>
+        <option value="wrong">間違えた単語だけ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="button-row">
+    <button id="startQuizBtn" class="primary-btn">テスト開始</button>
+    <button id="clearWrongBtn">間違い記録をリセット</button>
+  </div>
+
+  <div id="quizArea" class="quiz-card hidden">
+    <div class="quiz-progress" id="quizProgress"></div>
+
+    <div class="quiz-question">
+      <p id="quizDirectionText" class="muted"></p>
+      <div id="quizWord" class="quiz-word"></div>
+    </div>
+
+    <div id="quizChoices" class="quiz-choices"></div>
+
+    <div id="quizFeedback" class="quiz-feedback"></div>
+
+    <div class="button-row" style="margin-top:15px">
+      <button id="nextQuizBtn" class="primary-btn hidden">次の問題へ</button>
+    </div>
+  </div>
+
+  <div id="quizResult" class="quiz-result hidden">
+    <h3>🎉 テスト結果</h3>
+    <div id="quizScore" class="quiz-score"></div>
+    <p id="quizResultText"></p>
+    <p id="quizResultMessage"></p>
+    <button id="retryWrongBtn" class="primary-btn">間違えた問題を復習</button>
+    <button id="restartQuizBtn">もう一度テスト</button>
+  </div>
+
+  <div class="quiz-history">
+    <strong>📈 古文単語テストの記録</strong>
+    <p id="quizBestScore">最高得点：まだ記録がありません</p>
+    <p id="quizTestCount">テスト回数：0回</p>
+    <p id="quizWrongCount">間違えた単語：0個</p>
+    <p id="quizAverage">平均正答率：0%</p>
+  </div>
+
+  <h3 style="margin-top:25px">📖 単語帳</h3>
+  <p class="muted">
+    登録されている単語を確認できます。自分の覚えたい単語も追加できます。
+  </p>
+
+  <div class="form-grid">
+    <div>
+      <label class="field-label" for="newWord">古文単語</label>
+      <input id="newWord" type="text" placeholder="例：あはれ">
+    </div>
+    <div>
+      <label class="field-label" for="newMeaning">現代語訳</label>
+      <input id="newMeaning" type="text" placeholder="例：しみじみとした趣">
+    </div>
+    <div>
+      <label class="field-label" for="newHint">補足（任意）</label>
+      <input id="newHint" type="text" placeholder="例：感動したとき">
+    </div>
+  </div>
+
+  <button id="addWordBtn" class="primary-btn">単語を登録</button>
+
+  <div style="overflow-x:auto">
+    <table class="word-table">
+      <thead>
+        <tr>
+          <th>古文単語</th>
+          <th>現代語訳</th>
+          <th>補足</th>
+          <th>削除</th>
+        </tr>
+      </thead>
+      <tbody id="wordTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- バックアップ -->
+<section class="section">
+  <h2>💾 データ管理</h2>
+  <p class="muted">
+    ToDo・古文単語・テスト記録はブラウザに自動保存されます。
+    バックアップも作成できます。
+  </p>
+
+  <div class="backup-buttons">
+    <button id="exportBtn">📥 バックアップを保存</button>
+    <button id="importBtn">📤 バックアップを読み込む</button>
+    <button id="resetBtn" class="danger-btn">すべてのデータを削除</button>
+  </div>
+
+  <input id="fileInput" type="file" accept=".json,application/json" hidden>
+  <p id="saveStatus" class="muted">データは自動保存されます。</p>
+</section>
+
+<p id="cheerMessage" class="progress-message" style="text-align:center"></p>
+
+<p class="muted" style="text-align:center">
+  My ToDo Garden 🌱 毎日の小さな達成を大切にしよう
+</p>
+
+</main>
+
+<script>
+/* =========================
+   1. データと初期設定
+========================= */
+
+const STORAGE_KEY = "myTodoGarden_v5";
+
+let todos = [];
+let currentFilter = "all";
+let selectedDate = null;
+let editingId = null;
+
+let calendarYear = new Date().getFullYear();
+let calendarMonth = new Date().getMonth();
+
+let dailyGoal = 3;
+let completedDays = [];
+let completionHistory = [];
+let dailyReviews = {};
+
+let timerSeconds = 15 * 60;
+let timerInterval = null;
+let timerRunning = false;
+let timerEndTime = null;
+
+let recommendedTodoId = null;
+
+/* 古文単語データ */
+let vocabWords = [
+  { id: "v1", word: "あはれ", meaning: "しみじみとした趣・感動", hint: "心を動かされる感じ" },
+  { id: "v2", word: "をかし", meaning: "趣がある・おもしろい", hint: "明るい感動や興味" },
+  { id: "v3", word: "いみじ", meaning: "とても・すばらしい・ひどい", hint: "程度が強い" },
+  { id: "v4", word: "ありがたし", meaning: "めったにない・珍しい", hint: "現代語のありがとうとは違う" },
+  { id: "v5", word: "ゆかし", meaning: "見たい・聞きたい・知りたい", hint: "何かに興味を持つ" },
+  { id: "v6", word: "あやし", meaning: "不思議だ・身分が低い", hint: "文脈で意味が変わる" },
+  { id: "v7", word: "おどろく", meaning: "目を覚ます・はっと気づく", hint: "現代語の驚くと異なることがある" },
+  { id: "v8", word: "ののしる", meaning: "大声で騒ぐ・評判になる", hint: "現代語の意味と違う" },
+  { id: "v9", word: "めでたし", meaning: "すばらしい・立派だ", hint: "褒める表現" },
+  { id: "v10", word: "つれづれなり", meaning: "退屈だ・所在ない", hint: "することがない" },
+  { id: "v11", word: "こころにくし", meaning: "奥ゆかしい・上品だ", hint: "魅力がある" },
+  { id: "v12", word: "なまめかし", meaning: "若々しく美しい・優美だ", hint: "上品な美しさ" },
+  { id: "v13", word: "あからさまなり", meaning: "ちょっとの間だ・ほんの一時的だ", hint: "長くない時間" },
+  { id: "v14", word: "かなし", meaning: "いとしい・かわいい", hint: "現代語の悲しいとは異なる" },
+  { id: "v15", word: "うつくし", meaning: "かわいらしい", hint: "小さいものなどへの愛情" },
+  { id: "v16", word: "かしこし", meaning: "恐れ多い・すばらしい・賢い", hint: "文脈で意味が変わる" },
+  { id: "v17", word: "おぼつかなし", meaning: "はっきりしない・不安だ", hint: "確かでない" },
+  { id: "v18", word: "あさまし", meaning: "驚きあきれる・情けない", hint: "予想外のこと" },
+  { id: "v19", word: "すさまじ", meaning: "興ざめだ・殺風景だ", hint: "期待外れ" },
+  { id: "v20", word: "ねんごろなり", meaning: "親しい・熱心だ・丁寧だ", hint: "心を込めている" },
+  { id: "v21", word: "やむごとなし", meaning: "高貴だ・格別だ", hint: "身分や価値が高い" },
+  { id: "v22", word: "おぼゆ", meaning: "思われる・感じられる・似る", hint: "自然にそう感じる" },
+  { id: "v23", word: "まめなり", meaning: "誠実だ・真面目だ", hint: "こつこつ取り組む" },
+  { id: "v24", word: "あそぶ", meaning: "音楽や舞などを楽しむ", hint: "遊びの意味が広い" },
+  { id: "v25", word: "かたはらいたし", meaning: "見苦しい・気の毒だ", hint: "見ていて恥ずかしい" },
+  { id: "v26", word: "わびし", meaning: "つらい・心細い・貧しい", hint: "困った気持ち" },
+  { id: "v27", word: "めやすし", meaning: "見た目がよい・感じがよい", hint: "安心して見られる" },
+  { id: "v28", word: "さらなり", meaning: "言うまでもない", hint: "説明する必要がない" },
+  { id: "v29", word: "かたじけなし", meaning: "ありがたい・恐れ多い", hint: "感謝や恐縮" },
+  { id: "v30", word: "しる", meaning: "領有する・治める", hint: "土地や国を支配する" }
+];
+
+let wrongWordIds = [];
+let quizHistory = [];
+let quizBestScore = 0;
+let quizTotalTests = 0;
+let quizTotalCorrect = 0;
+let quizTotalQuestions = 0;
+
+let quizQuestions = [];
+let quizIndex = 0;
+let quizCorrect = 0;
+let quizAnswered = false;
+let quizActive = false;
+
+const todoForm = document.getElementById("todoForm");
+const todoInput = document.getElementById("todoInput");
+const categoryInput = document.getElementById("categoryInput");
+const priorityInput = document.getElementById("priorityInput");
+const dueDateInput = document.getElementById("dueDateInput");
+const noteInput = document.getElementById("noteInput");
+const estimateInput = document.getElementById("estimateInput");
+
+const todoList = document.getElementById("todoList");
+const emptyMessage = document.getElementById("emptyMessage");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const sortSelect = document.getElementById("sortSelect");
+const saveStatus = document.getElementById("saveStatus");
+
+/* =========================
+   2. 共通関数
+========================= */
+
+function createId() {
+  return Date.now().toString() + Math.random().toString(16).slice(2);
+}
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getToday() {
+  return formatDate(new Date());
+}
+
+function daysBetween(dateString) {
+  if (!dateString) return null;
+
+  const today = new Date(getToday() + "T00:00:00");
+  const target = new Date(dateString + "T00:00:00");
+
+  return Math.round(
+    (target.getTime() - today.getTime()) / 86400000
+  );
+}
+
+function updateCurrentDate() {
+  const date = new Date();
+
+  document.getElementById("currentDate").textContent =
+    date.toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long"
+    });
+}
+
+function showCheer(message) {
+  document.getElementById("cheerMessage").textContent = message;
+}
+
+/* =========================
+   3. 保存と読み込み
+========================= */
+
+function saveData() {
+  try {
+    const data = {
+      todos,
+      dailyGoal,
+      completedDays,
+      completionHistory,
+      dailyReviews,
+      vocabWords,
+      wrongWordIds,
+      quizHistory,
+      quizBestScore,
+      quizTotalTests,
+      quizTotalCorrect,
+      quizTotalQuestions
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    saveStatus.textContent = "データを自動保存しました。";
+  } catch (error) {
+    saveStatus.textContent =
+      "保存できませんでした。ブラウザの保存容量を確認してください。";
+  }
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+
+    if (Array.isArray(data.todos)) {
+      todos = data.todos.filter(todo =>
+        todo &&
+        typeof todo.id === "string" &&
+        typeof todo.text === "string" &&
+        typeof todo.completed === "boolean"
+      );
+
+      todos.forEach(todo => {
+        if (!Array.isArray(todo.subtasks)) todo.subtasks = [];
+        if (!todo.category) todo.category = "その他";
+        if (!todo.priority) todo.priority = "中";
+        if (!todo.estimate) todo.estimate = 15;
+        if (!todo.note) todo.note = "";
+        if (!todo.createdAt) todo.createdAt = Date.now();
+      });
+    }
+
+    if (
+      Number.isInteger(data.dailyGoal) &&
+      data.dailyGoal >= 1 &&
+      data.dailyGoal <= 100
+    ) {
+      dailyGoal = data.dailyGoal;
+    }
+
+    if (Array.isArray(data.completedDays)) {
+      completedDays = data.completedDays;
+    }
+
+    if (Array.isArray(data.completionHistory)) {
+      completionHistory = data.completionHistory;
+    }
+
+    if (data.dailyReviews && typeof data.dailyReviews === "object") {
+      dailyReviews = data.dailyReviews;
+    }
+
+    if (Array.isArray(data.vocabWords) && data.vocabWords.length > 0) {
+      vocabWords = data.vocabWords.filter(item =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.word === "string" &&
+        typeof item.meaning === "string"
+      );
+    }
+
+    if (Array.isArray(data.wrongWordIds)) {
+      wrongWordIds = data.wrongWordIds;
+    }
+
+    if (Array.isArray(data.quizHistory)) {
+      quizHistory = data.quizHistory;
+    }
+
+    if (Number.isFinite(data.quizBestScore)) {
+      quizBestScore = data.quizBestScore;
+    }
+
+    if (Number.isFinite(data.quizTotalTests)) {
+      quizTotalTests = data.quizTotalTests;
+    }
+
+    if (Number.isFinite(data.quizTotalCorrect)) {
+      quizTotalCorrect = data.quizTotalCorrect;
+    }
+
+    if (Number.isFinite(data.quizTotalQuestions)) {
+      quizTotalQuestions = data.quizTotalQuestions;
+    }
+
+  } catch (error) {
+    saveStatus.textContent =
+      "保存データを読み込めませんでした。新しいデータで開始します。";
+  }
+}
+
+/* =========================
+   4. ToDo追加
+========================= */
+
+todoForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const text = todoInput.value.trim();
+
+  if (!text) {
+    alert("タスク名を入力してください。");
+    todoInput.focus();
+    return;
+  }
+
+  const firstSubtask = document.getElementById("subtaskInput").value.trim();
+
+  if (editingId) {
+    const target = todos.find(todo => todo.id === editingId);
+
+    if (target) {
+      target.text = text;
+      target.category = categoryInput.value;
+      target.priority = priorityInput.value;
+      target.dueDate = dueDateInput.value;
+      target.note = noteInput.value.trim();
+      target.estimate = Number(estimateInput.value);
+
+      if (firstSubtask) {
+        target.subtasks.push({
+          id: createId(),
+          text: firstSubtask,
+          completed: false
+        });
+      }
+    }
+
+    editingId = null;
+
+    document.getElementById("addBtn").textContent = "＋ タスクを追加";
+    document.getElementById("cancelEditBtn").hidden = true;
+
+    showCheer("タスクを更新しました！");
+  } else {
+    todos.push({
+      id: createId(),
+      text,
+      category: categoryInput.value,
+      priority: priorityInput.value,
+      dueDate: dueDateInput.value,
+      note: noteInput.value.trim(),
+      estimate: Number(estimateInput.value),
+      subtasks: firstSubtask ? [{
+        id: createId(),
+        text: firstSubtask,
+        completed: false
+      }] : [],
+      completed: false,
+      createdAt: Date.now(),
+      completedAt: null
+    });
+
+    showCheer("新しいタスクを追加しました！");
+  }
+
+  todoInput.value = "";
+  noteInput.value = "";
+  document.getElementById("subtaskInput").value = "";
+
+  saveData();
+  renderAll();
+  todoInput.focus();
+});
+
+/* =========================
+   5. ToDo編集
+========================= */
+
+function editTodo(id) {
+  const todo = todos.find(item => item.id === id);
+
+  if (!todo) return;
+
+  editingId = id;
+
+  todoInput.value = todo.text;
+  categoryInput.value = todo.category || "その他";
+  priorityInput.value = todo.priority || "中";
+  dueDateInput.value = todo.dueDate || "";
+  noteInput.value = todo.note || "";
+  estimateInput.value = todo.estimate || 15;
+  document.getElementById("subtaskInput").value = "";
+
+  document.getElementById("addBtn").textContent = "変更を保存";
+  document.getElementById("cancelEditBtn").hidden = false;
+
+  todoInput.focus();
+
+  todoForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+document.getElementById("cancelEditBtn").addEventListener("click", function() {
+  editingId = null;
+  todoForm.reset();
+
+  document.getElementById("addBtn").textContent = "＋ タスクを追加";
+  this.hidden = true;
+  todoInput.focus();
+});
+
+/* =========================
+   6. ToDo完了
+========================= */
+
+function recordCompletion(todo) {
+  const today = getToday();
+
+  if (!completedDays.includes(today)) {
+    completedDays.push(today);
+  }
+
+  completionHistory.unshift({
+    id: todo.id,
+    text: todo.text,
+    date: today,
+    completedAt: Date.now()
+  });
+
+  completionHistory = completionHistory.slice(0, 100);
+}
+
+function toggleTodo(id) {
+  const todo = todos.find(item => item.id === id);
+
+  if (!todo) return;
+
+  todo.completed = !todo.completed;
+
+  if (todo.completed) {
+    todo.completedAt = Date.now();
+    recordCompletion(todo);
+
+    const messages = [
+      "よく頑張ったね！🌱",
+      "タスク完了！一歩前進！",
+      "素晴らしい！その調子！",
+      "今日の自分を褒めよう！",
+      "小さな達成が大きな成長につながる！"
+    ];
+
+    showCheer(messages[Math.floor(Math.random() * messages.length)]);
+  } else {
+    todo.completedAt = null;
+    showCheer("タスクを未完了に戻しました。");
+  }
+
+  saveData();
+  renderAll();
+}
+
+/* =========================
+   7. 削除と複製
+========================= */
+
+function deleteTodo(id) {
+  const todo = todos.find(item => item.id === id);
+
+  if (!todo) return;
+
+  if (!confirm(`「${todo.text}」を削除しますか？`)) {
+    return;
+  }
+
+  todos = todos.filter(item => item.id !== id);
+
+  if (editingId === id) {
+    editingId = null;
+    todoForm.reset();
+
+    document.getElementById("addBtn").textContent = "＋ タスクを追加";
+    document.getElementById("cancelEditBtn").hidden = true;
+  }
+
+  saveData();
+  renderAll();
+}
+
+function duplicateTodo(id) {
+  const todo = todos.find(item => item.id === id);
+
+  if (!todo) return;
+
+  const copy = {
+    ...todo,
+    id: createId(),
+    text: todo.text + "（コピー）",
+    completed: false,
+    completedAt: null,
+    createdAt: Date.now(),
+    subtasks: todo.subtasks.map(subtask => ({
+      ...subtask,
+      id: createId(),
+      completed: false
+    }))
+  };
+
+  todos.push(copy);
+
+  saveData();
+  renderAll();
+
+  showCheer("タスクを複製しました！");
+}
+
+/* =========================
+   8. サブタスク
+========================= */
+
+function toggleSubtask(todoId, subtaskId) {
+  const todo = todos.find(item => item.id === todoId);
+
+  if (!todo) return;
+
+  const subtask = todo.subtasks.find(item => item.id === subtaskId);
+
+  if (!subtask) return;
+
+  subtask.completed = !subtask.completed;
+
+  saveData();
+  renderAll();
+}
+
+function addSubtask(todoId, input) {
+  const text = input.value.trim();
+
+  if (!text) {
+    alert("サブタスクを入力してください。");
+    input.focus();
+    return;
+  }
+
+  const todo = todos.find(item => item.id === todoId);
+
+  if (!todo) return;
+
+  if (!Array.isArray(todo.subtasks)) {
+    todo.subtasks = [];
+  }
+
+  todo.subtasks.push({
+    id: createId(),
+    text,
+    completed: false
+  });
+
+  input.value = "";
+
+  saveData();
+  renderAll();
+}
+
+/* =========================
+   9. 期限表示
+========================= */
+
+function getDueText(todo) {
+  if (!todo.dueDate) return "期限なし";
+
+  const difference = daysBetween(todo.dueDate);
+
+  if (todo.completed) return `期限：${todo.dueDate}`;
+
+  if (difference < 0) return `期限切れ ${Math.abs(difference)}日`;
+
+  if (difference === 0) return "今日が期限！";
+
+  if (difference === 1) return "明日が期限";
+
+  return `あと${difference}日`;
+}
+
+/* =========================
+   10. 並び替え
+========================= */
+
+function getSortedTodos(list) {
+  const result = [...list];
+
+  switch (sortSelect.value) {
+    case "oldest":
+      result.sort((a, b) => a.createdAt - b.createdAt);
+      break;
+
+    case "due":
+      result.sort((a, b) => {
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+      break;
+
+    case "priority":
+      const priorityRank = { "高": 1, "中": 2, "低": 3 };
+
+      result.sort((a, b) =>
+        (priorityRank[a.priority] || 2) -
+        (priorityRank[b.priority] || 2)
+      );
+      break;
+
+    case "time":
+      result.sort((a, b) =>
+        (a.estimate || 15) - (b.estimate || 15)
+      );
+      break;
+
+    default:
+      result.sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  return result;
+}
+
+/* =========================
+   11. 絞り込み
+========================= */
+
+function getFilteredTodos() {
+  let result = [...todos];
+
+  if (currentFilter === "incomplete") {
+    result = result.filter(todo => !todo.completed);
+  }
+
+  if (currentFilter === "completed") {
+    result = result.filter(todo => todo.completed);
+  }
+
+  if (selectedDate) {
+    result = result.filter(todo => todo.dueDate === selectedDate);
+  }
+
+  if (categoryFilter.value !== "すべて") {
+    result = result.filter(todo =>
+      todo.category === categoryFilter.value
+    );
+  }
+
+  const keyword = searchInput.value.trim().toLowerCase();
+
+  if (keyword) {
+    result = result.filter(todo =>
+      todo.text.toLowerCase().includes(keyword) ||
+      (todo.note || "").toLowerCase().includes(keyword)
+    );
+  }
+
+  return getSortedTodos(result);
+}
+
+/* =========================
+   12. ToDo一覧
+========================= */
+
+function renderTodos() {
+  todoList.innerHTML = "";
+
+  const filteredTodos = getFilteredTodos();
+
+  document.getElementById("listInfo").textContent =
+    `${filteredTodos.length}件を表示中 / 全${todos.length}件`;
+
+  emptyMessage.hidden = filteredTodos.length > 0;
+
+  filteredTodos.forEach(todo => {
+    const li = document.createElement("li");
+
+    li.className = "todo-item";
+
+    if (todo.completed) {
+      li.classList.add("completed");
+    }
+
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    checkbox.className = "todo-checkbox";
+    checkbox.setAttribute("aria-label", `${todo.text}を完了にする`);
+
+    checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+    const content = document.createElement("div");
+
+    const title = document.createElement("div");
+
+    title.className = "todo-title";
+    title.textContent = todo.text;
+
+    content.appendChild(title);
+
+    const meta = document.createElement("div");
+
+    meta.className = "todo-meta";
+
+    const categoryTag = document.createElement("span");
+
+    categoryTag.className = "tag";
+    categoryTag.textContent = todo.category || "その他";
+
+    meta.appendChild(categoryTag);
+
+    const priorityTag = document.createElement("span");
+
+    priorityTag.className = "tag";
+
+    if (todo.priority === "高") {
+      priorityTag.classList.add("priority-high");
+    } else if (todo.priority === "中") {
+      priorityTag.classList.add("priority-medium");
+    } else {
+      priorityTag.classList.add("priority-low");
+    }
+
+    priorityTag.textContent = `優先度：${todo.priority || "中"}`;
+
+    meta.appendChild(priorityTag);
+
+    const timeTag = document.createElement("span");
+
+    timeTag.className = "tag";
+    timeTag.textContent = `目安 ${todo.estimate || 15}分`;
+
+    meta.appendChild(timeTag);
+
+    const dueTag = document.createElement("span");
+
+    dueTag.textContent = getDueText(todo);
+
+    const difference = daysBetween(todo.dueDate);
+
+    if (!todo.completed && todo.dueDate && difference < 0) {
+      dueTag.classList.add("overdue");
+    } else if (!todo.completed && todo.dueDate && difference <= 1) {
+      dueTag.classList.add("due-soon");
+    }
+
+    meta.appendChild(dueTag);
+
+    content.appendChild(meta);
+
+    if (todo.note) {
+      const note = document.createElement("p");
+
+      note.className = "muted";
+      note.textContent = `メモ：${todo.note}`;
+
+      content.appendChild(note);
+    }
+
+    if (todo.subtasks && todo.subtasks.length > 0) {
+      const subtaskArea = document.createElement("div");
+
+      subtaskArea.className = "subtask-area";
+
+      const subtaskCompleted = todo.subtasks.filter(item =>
+        item.completed
+      ).length;
+
+      const subtaskTitle = document.createElement("strong");
+
+      subtaskTitle.textContent =
+        `サブタスク ${subtaskCompleted}/${todo.subtasks.length}`;
+
+      subtaskArea.appendChild(subtaskTitle);
+
+      const subtaskList = document.createElement("div");
+
+      subtaskList.className = "subtask-list";
+
+      todo.subtasks.forEach(subtask => {
+        const row = document.createElement("label");
+
+        row.className = "subtask-row";
+
+        if (subtask.completed) {
+          row.classList.add("done");
+        }
+
+        const check = document.createElement("input");
+
+        check.type = "checkbox";
+        check.checked = subtask.completed;
+
+        check.addEventListener("change", () => {
+          toggleSubtask(todo.id, subtask.id);
+        });
+
+        const span = document.createElement("span");
+
+        span.textContent = subtask.text;
+
+        row.appendChild(check);
+        row.appendChild(span);
+
+        subtaskList.appendChild(row);
+      });
+
+      subtaskArea.appendChild(subtaskList);
+
+      const addRow = document.createElement("div");
+
+      addRow.className = "subtask-add-row";
+
+      const input = document.createElement("input");
+
+      input.type = "text";
+      input.placeholder = "サブタスクを追加";
+
+      const addButton = document.createElement("button");
+
+      addButton.textContent = "追加";
+      addButton.className = "small-btn";
+
+      addButton.addEventListener("click", () => {
+        addSubtask(todo.id, input);
+      });
+
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addSubtask(todo.id, input);
+        }
+      });
+
+      addRow.appendChild(input);
+      addRow.appendChild(addButton);
+
+      subtaskArea.appendChild(addRow);
+      content.appendChild(subtaskArea);
+    }
+
+    const actions = document.createElement("div");
+
+    actions.className = "todo-actions";
+
+    const editButton = document.createElement("button");
+
+    editButton.textContent = "編集";
+    editButton.className = "small-btn";
+
+    editButton.addEventListener("click", () => editTodo(todo.id));
+
+    const copyButton = document.createElement("button");
+
+    copyButton.textContent = "複製";
+    copyButton.className = "small-btn";
+
+    copyButton.addEventListener("click", () => duplicateTodo(todo.id));
+
+    const timerButton = document.createElement("button");
+
+    timerButton.textContent = "タイマー";
+    timerButton.className = "small-btn";
+
+    timerButton.addEventListener("click", () => {
+      document.getElementById("timerSelect").value =
+        String(todo.estimate || 15);
+
+      resetTimer();
+
+      document.getElementById("timerDisplay").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      showCheer(`「${todo.text}」の作業時間を設定しました！`);
+    });
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.textContent = "削除";
+    deleteButton.className = "small-btn danger-btn";
+
+    deleteButton.addEventListener("click", () => deleteTodo(todo.id));
+
+    actions.appendChild(editButton);
+    actions.appendChild(copyButton);
+    actions.appendChild(timerButton);
+    actions.appendChild(deleteButton);
+
+    li.appendChild(checkbox);
+    li.appendChild(content);
+    li.appendChild(actions);
+
+    todoList.appendChild(li);
+  });
+}
+
+/* =========================
+   13. 統計情報
+========================= */
+
+function renderStats() {
+  const total = todos.length;
+
+  const completed = todos.filter(todo => todo.completed).length;
+
+  const remaining = total - completed;
+
+  const overdue = todos.filter(todo =>
+    !todo.completed &&
+    todo.dueDate &&
+    daysBetween(todo.dueDate) < 0
+  ).length;
+
+  const percent = total === 0
+    ? 0
+    : Math.round(completed / total * 100);
+
+  document.getElementById("totalCount").textContent = total;
+  document.getElementById("completedCount").textContent = completed;
+  document.getElementById("remainingCount").textContent = remaining;
+  document.getElementById("overdueCount").textContent = overdue;
+
+  document.getElementById("progressPercent").textContent = `${percent}%`;
+
+  document.getElementById("progressBar").style.width = `${percent}%`;
+
+  document.getElementById("progressTrack")
+    .setAttribute("aria-valuenow", percent);
+
+  const message = document.getElementById("progressMessage");
+
+  if (total === 0) {
+    message.textContent = "まずはタスクを追加してみよう！";
+  } else if (percent === 100) {
+    message.textContent = "🎉 全タスク完了！素晴らしい！";
+  } else if (percent >= 75) {
+    message.textContent = "あと少し！ゴールが見えてきた！";
+  } else if (percent >= 40) {
+    message.textContent = "いい調子！着実に進んでいるよ！";
+  } else {
+    message.textContent = "焦らず一つずつ進めよう！";
+  }
+
+  const level = Math.floor(completed / 5) + 1;
+  const nextLevelCount = 5 - (completed % 5);
+  const levelPercent = (completed % 5) / 5 * 100;
+
+  document.getElementById("levelNumber").textContent = `Lv.${level}`;
+
+  document.getElementById("levelText").textContent =
+    `次のレベルまであと${nextLevelCount}件！`;
+
+  document.getElementById("levelBar").style.width =
+    `${levelPercent}%`;
+
+  const streak = calculateStreak();
+
+  document.getElementById("streakNumber").textContent = `${streak}日`;
+
+  document.getElementById("streakText").textContent =
+    streak === 0
+      ? "タスクを完了して記録を伸ばそう！"
+      : `${streak}日連続で達成記録が続いているよ！`;
+}
+
+/* =========================
+   14. 連続達成記録
+========================= */
+
+function calculateStreak() {
+  const days = [...new Set(completedDays)].sort().reverse();
+
+  if (days.length === 0) return 0;
+
+  const checkDate = new Date(getToday() + "T00:00:00");
+
+  if (!days.includes(getToday())) {
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+
+  let streak = 0;
+
+  for (let i = 0; i < days.length; i++) {
+    const expected = formatDate(checkDate);
+
+    if (days.includes(expected)) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+
+  return streak;
+}
+
+/* =========================
+   15. 今日の目標
+========================= */
+
+function renderDailyGoal() {
+  const completedToday = completionHistory.filter(item =>
+    item.date === getToday()
+  ).length;
+
+  const percent = Math.min(
+    100,
+    Math.round(completedToday / dailyGoal * 100)
+  );
+
+  document.getElementById("dailyGoal").value = dailyGoal;
+
+  document.getElementById("dailyGoalText").textContent =
+    `今日の完了：${completedToday}件 / 目標：${dailyGoal}件`;
+
+  document.getElementById("dailyGoalBar").style.width =
+    `${percent}%`;
+}
+
+document.getElementById("saveGoalBtn").addEventListener("click", function() {
+  const value = Number(document.getElementById("dailyGoal").value);
+
+  if (!Number.isInteger(value) || value < 1 || value > 100) {
+    alert("目標は1～100の整数で設定してください。");
+    return;
+  }
+
+  dailyGoal = value;
+
+  saveData();
+  renderAll();
+
+  showCheer("今日の目標を設定しました！");
+});
+
+/* =========================
+   16. おすすめタスク
+========================= */
+
+function recommendTodo() {
+  const incomplete = todos.filter(todo => !todo.completed);
+
+  if (incomplete.length === 0) {
+    recommendedTodoId = null;
+
+    document.getElementById("recommendTitle").textContent =
+      "未完了タスクがありません！";
+
+    document.getElementById("recommendReason").textContent =
+      "新しいタスクを追加してみよう。";
+
+    return;
+  }
+
+  const scored = incomplete.map(todo => {
+    let score = 0;
+
+    if (todo.priority === "高") score += 30;
+    if (todo.priority === "中") score += 20;
+    if (todo.priority === "低") score += 10;
+
+    if (todo.dueDate) {
+      const difference = daysBetween(todo.dueDate);
+
+      if (difference < 0) score += 50;
+      else if (difference === 0) score += 40;
+      else if (difference === 1) score += 30;
+      else if (difference <= 3) score += 20;
+      else score += 5;
+    }
+
+    if (todo.estimate <= 15) score += 5;
+
+    return { todo, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+
+  const best = scored[0].todo;
+
+  recommendedTodoId = best.id;
+
+  document.getElementById("recommendTitle").textContent = best.text;
+
+  document.getElementById("recommendReason").textContent =
+    `優先度：${best.priority} / ${getDueText(best)} / 目安${best.estimate}分`;
+}
+
+document.getElementById("recommendBtn").addEventListener("click", recommendTodo);
+
+document.getElementById("startRecommendBtn").addEventListener("click", function() {
+  const todo = todos.find(item => item.id === recommendedTodoId);
+
+  if (!todo) {
+    alert("おすすめタスクがありません。");
+    return;
+  }
+
+  document.getElementById("timerSelect").value =
+    String(todo.estimate || 15);
+
+  resetTimer();
+
+  document.getElementById("timerDisplay").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  showCheer(`「${todo.text}」に取り組もう！`);
+});
+
+/* =========================
+   17. ランダムタスク
+========================= */
+
+document.getElementById("randomTaskBtn").addEventListener("click", function() {
+  const incomplete = todos.filter(todo => !todo.completed);
+
+  if (incomplete.length === 0) {
+    document.getElementById("randomTaskTitle").textContent =
+      "未完了タスクがありません！";
+    return;
+  }
+
+  const selected = incomplete[
+    Math.floor(Math.random() * incomplete.length)
+  ];
+
+  document.getElementById("randomTaskTitle").textContent =
+    `🎲 ${selected.text}`;
+
+  showCheer("迷ったら、選ばれたタスクから始めてみよう！");
+});
+
+/* =========================
+   18. 作業タイマー
+========================= */
+
+function updateTimerDisplay() {
+  const minutes = Math.floor(timerSeconds / 60);
+  const seconds = timerSeconds % 60;
+
+  document.getElementById("timerDisplay").textContent =
+    `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+
+  timerRunning = false;
+  timerEndTime = null;
+
+  timerSeconds = Number(document.getElementById("timerSelect").value) * 60;
+
+  updateTimerDisplay();
+
+  document.getElementById("timerMessage").textContent =
+    "準備ができたら開始しよう。";
+}
+
+function startTimer() {
+  if (timerRunning) return;
+
+  if (timerSeconds <= 0) {
+    resetTimer();
+  }
+
+  timerRunning = true;
+
+  timerEndTime = Date.now() + timerSeconds * 1000;
+
+  document.getElementById("timerMessage").textContent =
+    "集中タイム開始！頑張ろう！";
+
+  timerInterval = setInterval(() => {
+    timerSeconds = Math.max(
+      0,
+      Math.ceil((timerEndTime - Date.now()) / 1000)
+    );
+
+    updateTimerDisplay();
+
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+
+      timerRunning = false;
+
+      document.getElementById("timerMessage").textContent =
+        "🎉 タイマー終了！少し休憩しよう！";
+
+      showCheer("作業時間終了！お疲れさま！");
+
+      alert("タイマー終了！少し休憩しよう！");
+    }
+  }, 250);
+}
+
+function pauseTimer() {
+  if (!timerRunning) return;
+
+  clearInterval(timerInterval);
+
+  timerRunning = false;
+  timerEndTime = null;
+
+  document.getElementById("timerMessage").textContent =
+    "一時停止中。再開ボタンで続けられます。";
+}
+
+document.getElementById("timerStartBtn").addEventListener("click", startTimer);
+
+document.getElementById("timerPauseBtn").addEventListener("click", pauseTimer);
+
+document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+
+document.getElementById("timerSelect").addEventListener("change", resetTimer);
+
+/* =========================
+   19. カレンダー
+========================= */
+
+function renderCalendar() {
+  const grid = document.getElementById("calendarGrid");
+
+  grid.innerHTML = "";
+
+  document.getElementById("calendarTitle").textContent =
+    `${calendarYear}年 ${calendarMonth + 1}月`;
+
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+  weekdays.forEach(day => {
+    const cell = document.createElement("div");
+
+    cell.className = "weekday";
+    cell.textContent = day;
+
+    grid.appendChild(cell);
+  });
+
+  const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+
+  const lastDate = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("button");
+
+    empty.className = "calendar-day empty";
+    empty.disabled = true;
+
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= lastDate; day++) {
+    const dateString =
+      `${calendarYear}-${String(calendarMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+    const button = document.createElement("button");
+
+    button.className = "calendar-day";
+    button.textContent = day;
+
+    if (dateString === getToday()) {
+      button.classList.add("today");
+    }
+
+    if (dateString === selectedDate) {
+      button.classList.add("selected");
+    }
+
+    const hasTodo = todos.some(todo => todo.dueDate === dateString);
+
+    if (hasTodo) {
+      const dot = document.createElement("span");
+
+      dot.className = "calendar-dot";
+
+      button.appendChild(dot);
+    }
+
+    button.addEventListener("click", () => {
+      selectedDate = dateString;
+
+      document.getElementById("selectedDateText").textContent =
+        `${dateString} のタスクを表示中`;
+
+      document.getElementById("allDatesBtn").classList.remove("active");
+
+      renderAll();
+    });
+
+    grid.appendChild(button);
+  }
+}
+
+document.getElementById("prevMonthBtn").addEventListener("click", function() {
+  calendarMonth--;
+
+  if (calendarMonth < 0) {
+    calendarMonth = 11;
+    calendarYear--;
+  }
+
+  renderCalendar();
+});
+
+document.getElementById("nextMonthBtn").addEventListener("click", function() {
+  calendarMonth++;
+
+  if (calendarMonth > 11) {
+    calendarMonth = 0;
+    calendarYear++;
+  }
+
+  renderCalendar();
+});
+
+document.getElementById("todayBtn").addEventListener("click", function() {
+  selectedDate = getToday();
+
+  calendarYear = new Date().getFullYear();
+  calendarMonth = new Date().getMonth();
+
+  document.getElementById("selectedDateText").textContent =
+    `${selectedDate} のタスクを表示中`;
+
+  document.getElementById("allDatesBtn").classList.remove("active");
+
+  renderAll();
+});
+
+document.getElementById("allDatesBtn").addEventListener("click", function() {
+  selectedDate = null;
+
+  document.getElementById("selectedDateText").textContent =
+    "すべての日付のタスクを表示中";
+
+  this.classList.add("active");
+
+  renderAll();
+});
+
+/* =========================
+   20. フィルター
+========================= */
+
+function changeFilter(filter) {
+  currentFilter = filter;
+
+  document.getElementById("showAllBtn").classList.toggle(
+    "active", filter === "all"
+  );
+
+  document.getElementById("showIncompleteBtn").classList.toggle(
+    "active", filter === "incomplete"
+  );
+
+  document.getElementById("showCompletedBtn").classList.toggle(
+    "active", filter === "completed"
+  );
+
+  renderTodos();
+}
+
+document.getElementById("showAllBtn").addEventListener("click", () => changeFilter("all"));
+
+document.getElementById("showIncompleteBtn").addEventListener("click", () => changeFilter("incomplete"));
+
+document.getElementById("showCompletedBtn").addEventListener("click", () => changeFilter("completed"));
+
+searchInput.addEventListener("input", renderTodos);
+
+categoryFilter.addEventListener("change", renderTodos);
+
+sortSelect.addEventListener("change", renderTodos);
+
+/* =========================
+   21. 完了済み一括削除
+========================= */
+
+document.getElementById("clearCompletedBtn").addEventListener("click", function() {
+  const completed = todos.filter(todo => todo.completed).length;
+
+  if (completed === 0) {
+    alert("完了済みのタスクはありません。");
+    return;
+  }
+
+  if (!confirm(`完了済みのタスク${completed}件を削除しますか？`)) {
+    return;
+  }
+
+  todos = todos.filter(todo => !todo.completed);
+
+  saveData();
+  renderAll();
+
+  showCheer("完了済みタスクを整理しました！");
+});
+
+/* =========================
+   22. 完了履歴
+========================= */
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  const empty = document.getElementById("historyEmpty");
+
+  list.innerHTML = "";
+
+  empty.hidden = completionHistory.length > 0;
+
+  completionHistory.slice(0, 30).forEach(item => {
+    const li = document.createElement("li");
+
+    li.textContent = `${item.date}　${item.text}`;
+
+    list.appendChild(li);
+  });
+}
+
+/* =========================
+   23. 今日の振り返り
+========================= */
+
+function loadReview() {
+  document.getElementById("reviewInput").value =
+    dailyReviews[getToday()] || "";
+}
+
+document.getElementById("saveReviewBtn").addEventListener("click", function() {
+  dailyReviews[getToday()] =
+    document.getElementById("reviewInput").value.trim();
+
+  saveData();
+
+  document.getElementById("reviewStatus").textContent =
+    "今日の振り返りを保存しました！";
+});
+
+/* =========================
+   24. 古文単語テスト開始
+========================= */
+
+function startQuiz(useWrongOnly = false) {
+  let sourceWords = [...vocabWords];
+
+  if (useWrongOnly) {
+    sourceWords = sourceWords.filter(word =>
+      wrongWordIds.includes(word.id)
+    );
+
+    if (sourceWords.length === 0) {
+      alert("間違えた単語がありません。まずは通常テストを受けてみよう！");
+      return;
+    }
+  }
+
+  const countValue = document.getElementById("quizCount").value;
+
+  let questionCount = countValue === "all"
+    ? sourceWords.length
+    : Number(countValue);
+
+  questionCount = Math.min(questionCount, sourceWords.length);
+
+  sourceWords = shuffle(sourceWords).slice(0, questionCount);
+
+  quizQuestions = sourceWords.map(word => {
+    const direction = document.getElementById("quizDirection").value;
+
+    let choices;
+
+    if (direction === "meaning") {
+      const otherMeanings = vocabWords
+        .filter(item => item.id !== word.id)
+        .map(item => item.meaning);
+
+      choices = shuffle([
+        word.meaning,
+        ...shuffle(otherMeanings).slice(0, 3)
+      ]);
+    } else {
+      const otherWords = vocabWords
+        .filter(item => item.id !== word.id)
+        .map(item => item.word);
+
+      choices = shuffle([
+        word.word,
+        ...shuffle(otherWords).slice(0, 3)
+      ]);
+    }
+
+    return {
+      word,
+      direction,
+      choices
+    };
+  });
+
+  quizIndex = 0;
+  quizCorrect = 0;
+  quizAnswered = false;
+  quizActive = true;
+
+  document.getElementById("quizResult").classList.add("hidden");
+  document.getElementById("quizArea").classList.remove("hidden");
+
+  renderQuizQuestion();
+}
+
+document.getElementById("startQuizBtn").addEventListener("click", function() {
+  const mode = document.getElementById("quizMode").value;
+
+  startQuiz(mode === "wrong");
+});
+
+/* =========================
+   25. 問題表示
+========================= */
+
+function renderQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) {
+    finishQuiz();
+    return;
+  }
+
+  quizAnswered = false;
+
+  const question = quizQuestions[quizIndex];
+
+  document.getElementById("quizProgress").textContent =
+    `第${quizIndex + 1}問 / 全${quizQuestions.length}問`;
+
+  if (question.direction === "meaning") {
+    document.getElementById("quizDirectionText").textContent =
+      "次の古文単語の意味を選ぼう";
+
+    document.getElementById("quizWord").textContent =
+      question.word.word;
+  } else {
+    document.getElementById("quizDirectionText").textContent =
+      "次の意味に合う古文単語を選ぼう";
+
+    document.getElementById("quizWord").textContent =
+      question.word.meaning;
+  }
+
+  const choicesArea = document.getElementById("quizChoices");
+
+  choicesArea.innerHTML = "";
+
+  document.getElementById("quizFeedback").textContent = "";
+
+  document.getElementById("nextQuizBtn").classList.add("hidden");
+
+  question.choices.forEach(choice => {
+    const button = document.createElement("button");
+
+    button.className = "quiz-choice";
+    button.textContent = choice;
+
+    button.addEventListener("click", () => answerQuiz(choice, button));
+
+    choicesArea.appendChild(button);
+  });
+}
+
+/* =========================
+   26. 解答判定
+========================= */
+
+function answerQuiz(choice, clickedButton) {
+  if (quizAnswered) return;
+
+  quizAnswered = true;
+
+  const question = quizQuestions[quizIndex];
+
+  const correctAnswer = question.direction === "meaning"
+    ? question.word.meaning
+    : question.word.word;
+
+  const buttons = document.querySelectorAll(".quiz-choice");
+
+  buttons.forEach(button => {
+    button.disabled = true;
+
+    if (button.textContent === correctAnswer) {
+      button.classList.add("correct");
+    }
+  });
+
+  const feedback = document.getElementById("quizFeedback");
+
+  if (choice === correctAnswer) {
+    quizCorrect++;
+
+    feedback.textContent = "⭕ 正解！よく覚えていたね！";
+    feedback.style.color = "var(--green-dark)";
+
+    // 正解した単語は間違いリストから外す
+    wrongWordIds = wrongWordIds.filter(id =>
+      id !== question.word.id
+    );
+  } else {
+    clickedButton.classList.add("wrong");
+
+    feedback.textContent =
+      `❌ 不正解。正解は「${correctAnswer}」だよ。`;
+
+    feedback.style.color = "var(--red)";
+
+    if (!wrongWordIds.includes(question.word.id)) {
+      wrongWordIds.push(question.word.id);
+    }
+  }
+
+  document.getElementById("nextQuizBtn").classList.remove("hidden");
+
+  saveData();
+  renderQuizStats();
+}
+
+/* =========================
+   27. 次の問題
+========================= */
+
+document.getElementById("nextQuizBtn").addEventListener("click", function() {
+  quizIndex++;
+
+  renderQuizQuestion();
+});
+
+/* =========================
+   28. テスト終了
+========================= */
+
+function finishQuiz() {
+  quizActive = false;
+
+  document.getElementById("quizArea").classList.add("hidden");
+  document.getElementById("quizResult").classList.remove("hidden");
+
+  const total = quizQuestions.length;
+
+  const percent = total === 0
+    ? 0
+    : Math.round(quizCorrect / total * 100);
+
+  document.getElementById("quizScore").textContent =
+    `${quizCorrect} / ${total}問`;
+
+  document.getElementById("quizResultText").textContent =
+    `正答率：${percent}%`;
+
+  let message;
+
+  if (percent === 100) {
+    message = "🎉 全問正解！すばらしい！";
+  } else if (percent >= 80) {
+    message = "🌟 とてもよくできたね！";
+  } else if (percent >= 60) {
+    message = "👍 いい調子！間違えた単語を復習しよう。";
+  } else {
+    message = "🌱 もう一度挑戦して覚えていこう！";
+  }
+
+  document.getElementById("quizResultMessage").textContent = message;
+
+  quizTotalTests++;
+  quizTotalCorrect += quizCorrect;
+  quizTotalQuestions += total;
+
+  if (percent > quizBestScore) {
+    quizBestScore = percent;
+  }
+
+  quizHistory.unshift({
+    date: getToday(),
+    correct: quizCorrect,
+    total,
+    percent
+  });
+
+  quizHistory = quizHistory.slice(0, 50);
+
+  saveData();
+  renderQuizStats();
+
+  showCheer(`古文単語テスト終了！正答率${percent}%`);
+}
+
+document.getElementById("restartQuizBtn").addEventListener("click", function() {
+  startQuiz(false);
+});
+
+document.getElementById("retryWrongBtn").addEventListener("click", function() {
+  startQuiz(true);
+});
+
+/* =========================
+   29. テスト成績
+========================= */
+
+function renderQuizStats() {
+  document.getElementById("quizBestScore").textContent =
+    `最高得点：${quizBestScore}%`;
+
+  document.getElementById("quizTestCount").textContent =
+    `テスト回数：${quizTotalTests}回`;
+
+  document.getElementById("quizWrongCount").textContent =
+    `間違えた単語：${wrongWordIds.length}個`;
+
+  const average = quizTotalQuestions === 0
+    ? 0
+    : Math.round(quizTotalCorrect / quizTotalQuestions * 100);
+
+  document.getElementById("quizAverage").textContent =
+    `平均正答率：${average}%`;
+}
+
+/* =========================
+   30. 間違い記録リセット
+========================= */
+
+document.getElementById("clearWrongBtn").addEventListener("click", function() {
+  if (!confirm("間違い記録をリセットしますか？")) {
+    return;
+  }
+
+  wrongWordIds = [];
+
+  saveData();
+  renderQuizStats();
+
+  showCheer("間違い記録をリセットしました！");
+});
+
+/* =========================
+   31. 古文単語の追加
+========================= */
+
+document.getElementById("addWordBtn").addEventListener("click", function() {
+  const word = document.getElementById("newWord").value.trim();
+  const meaning = document.getElementById("newMeaning").value.trim();
+  const hint = document.getElementById("newHint").value.trim();
+
+  if (!word || !meaning) {
+    alert("古文単語と現代語訳の両方を入力してください。");
+    return;
+  }
+
+  const duplicate = vocabWords.some(item =>
+    item.word === word
+  );
+
+  if (duplicate) {
+    alert("同じ古文単語がすでに登録されています。");
+    return;
+  }
+
+  vocabWords.push({
+    id: createId(),
+    word,
+    meaning,
+    hint
+  });
+
+  document.getElementById("newWord").value = "";
+  document.getElementById("newMeaning").value = "";
+  document.getElementById("newHint").value = "";
+
+  saveData();
+  renderVocabTable();
+
+  showCheer("新しい古文単語を登録しました！");
+});
+
+/* =========================
+   32. 単語帳表示
+========================= */
+
+function renderVocabTable() {
+  const tbody = document.getElementById("wordTableBody");
+
+  tbody.innerHTML = "";
+
+  vocabWords.forEach(item => {
+    const row = document.createElement("tr");
+
+    const wordCell = document.createElement("td");
+    wordCell.textContent = item.word;
+
+    const meaningCell = document.createElement("td");
+    meaningCell.textContent = item.meaning;
+
+    const hintCell = document.createElement("td");
+    hintCell.textContent = item.hint || "—";
+
+    const deleteCell = document.createElement("td");
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.textContent = "削除";
+    deleteButton.className = "danger-btn";
+
+    deleteButton.addEventListener("click", () => {
+      if (!confirm(`「${item.word}」を単語帳から削除しますか？`)) {
+        return;
+      }
+
+      vocabWords = vocabWords.filter(word =>
+        word.id !== item.id
+      );
+
+      wrongWordIds = wrongWordIds.filter(id =>
+        id !== item.id
+      );
+
+      saveData();
+      renderVocabTable();
+      renderQuizStats();
+    });
+
+    deleteCell.appendChild(deleteButton);
+
+    row.appendChild(wordCell);
+    row.appendChild(meaningCell);
+    row.appendChild(hintCell);
+    row.appendChild(deleteCell);
+
+    tbody.appendChild(row);
+  });
+}
+
+/* =========================
+   33. バックアップ保存
+========================= */
+
+document.getElementById("exportBtn").addEventListener("click", function() {
+  const data = {
+    todos,
+    dailyGoal,
+    completedDays,
+    completionHistory,
+    dailyReviews,
+    vocabWords,
+    wrongWordIds,
+    quizHistory,
+    quizBestScore,
+    quizTotalTests,
+    quizTotalCorrect,
+    quizTotalQuestions,
+    exportedAt: new Date().toISOString()
+  };
+
+  const json = JSON.stringify(data, null, 2);
+
+  const blob = new Blob([json], { type: "application/json" });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "my-todo-garden-backup.json";
+
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  showCheer("バックアップを保存しました！");
+});
+
+/* =========================
+   34. バックアップ読み込み
+========================= */
+
+document.getElementById("importBtn").addEventListener("click", function() {
+  document.getElementById("fileInput").click();
+});
+
+document.getElementById("fileInput").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    try {
+      const data = JSON.parse(reader.result);
+
+      if (!Array.isArray(data.todos)) {
+        throw new Error("データ形式が正しくありません。");
+      }
+
+      if (!confirm("現在のデータをバックアップの内容に置き換えますか？")) {
+        return;
+      }
+
+      todos = data.todos.filter(todo =>
+        todo &&
+        typeof todo.id === "string" &&
+        typeof todo.text === "string" &&
+        typeof todo.completed === "boolean"
+      );
+
+      if (Number.isInteger(data.dailyGoal)) {
+        dailyGoal = data.dailyGoal;
+      }
+
+      if (Array.isArray(data.completedDays)) {
+        completedDays = data.completedDays;
+      }
+
+      if (Array.isArray(data.completionHistory)) {
+        completionHistory = data.completionHistory;
+      }
+
+      if (data.dailyReviews && typeof data.dailyReviews === "object") {
+        dailyReviews = data.dailyReviews;
+      }
+
+      if (Array.isArray(data.vocabWords) && data.vocabWords.length > 0) {
+        vocabWords = data.vocabWords;
+      }
+
+      if (Array.isArray(data.wrongWordIds)) {
+        wrongWordIds = data.wrongWordIds;
+      }
+
+      if (Array.isArray(data.quizHistory)) {
+        quizHistory = data.quizHistory;
+      }
+
+      if (Number.isFinite(data.quizBestScore)) {
+        quizBestScore = data.quizBestScore;
+      }
+
+      if (Number.isFinite(data.quizTotalTests)) {
+        quizTotalTests = data.quizTotalTests;
+      }
+
+      if (Number.isFinite(data.quizTotalCorrect)) {
+        quizTotalCorrect = data.quizTotalCorrect;
+      }
+
+      if (Number.isFinite(data.quizTotalQuestions)) {
+        quizTotalQuestions = data.quizTotalQuestions;
+      }
+
+      saveData();
+      renderAll();
+      renderVocabTable();
+      renderQuizStats();
+
+      showCheer("バックアップを読み込みました！");
+    } catch (error) {
+      alert("ファイルを読み込めませんでした。JSON形式を確認してください。");
+    }
+
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
+});
+
+/* =========================
+   35. 全データ削除
+========================= */
+
+document.getElementById("resetBtn").addEventListener("click", function() {
+  if (!confirm("すべてのタスクと勉強記録を削除しますか？")) {
+    return;
+  }
+
+  if (!confirm("本当に削除しますか？この操作は取り消せません。")) {
+    return;
+  }
+
+  todos = [];
+  completedDays = [];
+  completionHistory = [];
+  dailyReviews = {};
+  dailyGoal = 3;
+
+  wrongWordIds = [];
+  quizHistory = [];
+  quizBestScore = 0;
+  quizTotalTests = 0;
+  quizTotalCorrect = 0;
+  quizTotalQuestions = 0;
+
+  selectedDate = null;
+  editingId = null;
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  todoForm.reset();
+
+  document.getElementById("addBtn").textContent = "＋ タスクを追加";
+  document.getElementById("cancelEditBtn").hidden = true;
+
+  saveData();
+  renderAll();
+  renderVocabTable();
+  renderQuizStats();
+
+  showCheer("新しいToDo Gardenを始めよう！");
+});
+
+/* =========================
+   36. 全体更新
+========================= */
+
+function renderAll() {
+  renderTodos();
+  renderStats();
+  renderDailyGoal();
+  renderCalendar();
+  renderHistory();
+  recommendTodo();
+}
+
+/* =========================
+   37. 初期化
+========================= */
+
+loadData();
+
+updateCurrentDate();
+
+loadReview();
+
+renderAll();
+
+renderVocabTable();
+
+renderQuizStats();
+
+updateTimerDisplay();
+
+showCheer("今日も少しずつ進めていこう！");
+
+</script>
+</body>
+</html>
